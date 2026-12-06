@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>สามร้อยยอดชี้เป้า | ช่องทางการติดตาม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --forest: #2b5c3f;
+  --deep: #1d442e;
+  --teal-peak: #589391;
+  --meadow: #689f52;
+  --gold: #c8a96e;
+  --gold-light: #e7d5aa;
+
+  /* OnCyber Matching Scenic Background */
+  --bg-sky:
+    radial-gradient(circle at 84% 14%, rgba(255, 252, 230, 0.94) 0%, rgba(255, 245, 200, 0.38) 26%, transparent 58%),
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.55) 0%, transparent 48%),
+    linear-gradient(175deg, #3c98ca 0%, #7bc7e6 28%, #bbe2ea 50%, #98c793 74%, #679c54 100%);
+  --mountain-far: rgba(92, 148, 146, 0.58);
+  --mountain-mid: rgba(66, 122, 108, 0.72);
+  --mountain-near: rgba(46, 94, 65, 0.85);
+  --mist-color: rgba(238, 249, 246, 0.65);
+  --ray-color: rgba(255, 250, 224, 0.28);
+
+  /* Light Mode Glass Panel */
+  --card-bg: linear-gradient(145deg, rgba(249, 253, 250, 0.89), rgba(226, 242, 234, 0.85));
+  --card-border: rgba(255, 255, 255, 0.95);
+  --card-inner-border: rgba(78, 134, 112, 0.28);
+  --title-color: #214b36;
+  --tagline-color: #4b6b5a;
+  --divider-color: #386952;
+  --divider-line: rgba(82, 138, 114, 0.52);
+  --tile-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(234, 245, 238, 0.92));
+  --tile-border: rgba(255, 255, 255, 0.98);
+  --tile-lip: rgba(124, 166, 142, 0.78);
+  --tile-text: #1d4230;
+  --tile-sub: #577363;
+  --footer-color: #466655;
+  --toggle-bg: rgba(255, 255, 255, 0.85);
+  --toggle-color: #26543d;
+  --mx: 50%;
+  --my: 30%;
+  --px: 0px;
+  --py: 0px;
+  --ray-tilt: 0deg;
+}
+
+body.theme-dark {
+  --bg-sky:
+    radial-gradient(circle at 84% 16%, rgba(235, 206, 138, 0.26) 0%, rgba(168, 142, 84, 0.08) 32%, transparent 62%),
+    radial-gradient(circle at 20% 15%, rgba(45, 115, 112, 0.38) 0%, transparent 55%),
+    linear-gradient(175deg, #0d2733 0%, #143b3b 42%, #1b4a36 78%, #123023 100%);
+  --mountain-far: rgba(32, 84, 82, 0.58);
+  --mountain-mid: rgba(22, 62, 54, 0.76);
+  --mountain-near: rgba(14, 42, 31, 0.9);
+  --mist-color: rgba(48, 108, 98, 0.35);
+  --ray-color: rgba(235, 206, 138, 0.14);
+
+  --card-bg: linear-gradient(145deg, rgba(19, 48, 39, 0.87), rgba(13, 34, 27, 0.91));
+  --card-border: rgba(214, 189, 134, 0.55);
+  --card-inner-border: rgba(214, 189, 134, 0.24);
+  --title-color: #f4efe0;
+  --tagline-color: #bfd4c8;
+  --divider-color: #dec794;
+  --divider-line: rgba(214, 189, 134, 0.38);
+  --tile-bg: linear-gradient(155deg, rgba(31, 68, 55, 0.92), rgba(20, 48, 39, 0.94));
+  --tile-border: rgba(214, 189, 134, 0.35);
+  --tile-lip: rgba(9, 24, 19, 0.85);
+  --tile-text: #f6f2e6;
+  --tile-sub: #a6c2b3;
+  --footer-color: #a6c2b3;
+  --toggle-bg: rgba(30, 66, 54, 0.85);
+  --toggle-color: #e7d5aa;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Noto Sans Thai", Tahoma, sans-serif;
+  overflow-x: hidden;
+}
+
+/* =====================================
+   SCENIC BACKGROUND + VOLUMETRIC CAVE RAYS
+===================================== */
+.scenic-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg-sky);
+  transition: background 0.45s ease;
+}
+
+.sky-clouds {
+  position: absolute;
+  top: 0;
+  left: -4%;
+  width: 108%;
+  height: 45%;
+  background:
+    radial-gradient(ellipse 32% 18% at 18% 22%, rgba(255, 255, 255, 0.48), transparent 70%),
+    radial-gradient(ellipse 38% 20% at 54% 16%, rgba(255, 255, 255, 0.4), transparent 72%),
+    radial-gradient(ellipse 30% 16% at 86% 24%, rgba(255, 255, 255, 0.45), transparent 70%);
+  transform: translate3d(calc(var(--px) * -0.35), calc(var(--py) * -0.2), 0);
+  transition: transform 0.25s ease-out, opacity 0.45s ease;
+  pointer-events: none;
+}
+
+body.theme-dark .sky-clouds {
+  opacity: 0.12;
+}
+
+/* Phraya Nakhon Cave Volumetric God Rays */
+.cave-god-rays {
+  position: absolute;
+  top: -28%;
+  left: 8%;
+  width: 84vw;
+  height: 135vh;
+  background:
+    linear-gradient(106deg, transparent 18%, var(--ray-color) 25%, transparent 33%),
+    linear-gradient(102deg, transparent 41%, var(--ray-color) 49%, transparent 58%),
+    linear-gradient(98deg, transparent 64%, var(--ray-color) 71%, transparent 79%);
+  filter: blur(20px);
+  transform-origin: 55% 0%;
+  transform: rotate(var(--ray-tilt)) translate3d(calc(var(--px) * 0.45), 0, 0);
+  animation: rayShimmer 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes rayShimmer {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+/* Multi-Layer Parallax Limestone Mountains */
+.mountains-svg {
+  position: absolute;
+  bottom: -8px;
+  left: -4%;
+  width: 108%;
+  height: clamp(235px, 47vh, 490px);
+  pointer-events: none;
+}
+
+.mtn-far {
+  fill: var(--mountain-far);
+  transform: translate3d(calc(var(--px) * -0.35), calc(var(--py) * -0.15), 0);
+  transition: fill 0.45s ease, transform 0.2s ease-out;
+}
+.mtn-mid {
+  fill: var(--mountain-mid);
+  transform: translate3d(calc(var(--px) * -0.75), calc(var(--py) * -0.3), 0);
+  transition: fill 0.45s ease, transform 0.2s ease-out;
+}
+.mtn-near {
+  fill: var(--mountain-near);
+  transform: translate3d(calc(var(--px) * -1.25), calc(var(--py) * -0.45), 0);
+  transition: fill 0.45s ease, transform 0.2s ease-out;
+}
+
+.mist-layer {
+  position: absolute;
+  bottom: 10%;
+  left: -10%;
+  width: 120%;
+  height: 140px;
+  background: radial-gradient(ellipse at 50% 50%, var(--mist-color) 0%, transparent 72%);
+  filter: blur(22px);
+  pointer-events: none;
+  animation: mistDrift 16s ease-in-out infinite alternate;
+}
+
+.mist-layer.second {
+  bottom: 3%;
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+  opacity: 0.85;
+}
+
+@keyframes mistDrift {
+  0% { transform: translateX(-3%) scaleY(0.95); }
+  100% { transform: translateX(3%) scaleY(1.06); }
+}
+
+/* =====================================
+   3D BOTANICAL & WILDLIFE CANVAS
+===================================== */
+#botanical-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* =====================================
+   CENTER STAGE
+===================================== */
+.stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vh, 24px);
+  perspective: 1850px;
+}
+
+/* =====================================
+   3D GLASS PANEL (1000PX) + ORBITING BORDER LIGHT
+===================================== */
+.panel-3d {
+  position: relative;
+  width: min(95vw, 1000px);
+  padding: clamp(28px, 3.8vh, 48px) clamp(32px, 4.5vw, 62px);
+  border-radius: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+
+  box-shadow:
+    0 7px 0 rgba(62, 114, 92, 0.32),
+    0 22px 46px rgba(20, 52, 42, 0.22),
+    0 38px 76px rgba(14, 38, 30, 0.16),
+    inset 0 2px 3px rgba(255, 255, 255, 0.82);
+
+  transform-style: preserve-3d;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  will-change: transform;
+}
+
+/* Animated Gold-Emerald Orbiting Border Rim */
+.border-glow-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0deg,
+    rgba(216, 194, 142, 0.95) 45deg,
+    rgba(95, 163, 82, 0.85) 95deg,
+    transparent 150deg,
+    transparent 210deg,
+    rgba(123, 199, 230, 0.8) 265deg,
+    rgba(216, 194, 142, 0.9) 315deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: orbitBorder 7s linear infinite;
+}
+
+@keyframes orbitBorder {
+  to { --border-angle: 360deg; }
+}
+
+.panel-3d::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 26px;
+  border: 1.3px solid var(--card-inner-border);
+  pointer-events: none;
+}
+
+.panel-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 550px at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.36),
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.panel-3d::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 5.5px;
+  border-radius: 0 0 11px 11px;
+  background: linear-gradient(90deg, #4b9694, #d8c28e, #5fa352);
+}
+
+.corner-leaf {
+  position: absolute;
+  width: 152px;
+  height: 152px;
+  opacity: 0.15;
+  pointer-events: none;
+  color: var(--forest);
+}
+body.theme-dark .corner-leaf {
+  color: var(--gold-light);
+  opacity: 0.17;
+}
+.corner-leaf.tl { top: 18px; left: 20px; }
+.corner-leaf.br { bottom: 18px; right: 20px; transform: rotate(180deg); }
+
+/* =====================================
+   TOP-RIGHT CONTROLS (AUDIO + THEME)
+===================================== */
+.top-controls {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateZ(28px);
+}
+
+.ctrl-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.3px solid var(--card-inner-border);
+  background: var(--toggle-bg);
+  color: var(--toggle-color);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, background 0.3s ease, border-color 0.25s ease;
+}
+
+.ctrl-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--gold);
+}
+
+.ctrl-btn.active {
+  background: linear-gradient(145deg, #2d6647, #488a59);
+  color: #ffffff;
+  border-color: rgba(231, 213, 170, 0.7);
+}
+
+.ctrl-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =====================================
+   BRAND HEADER
+===================================== */
+.brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateZ(24px);
+}
+
+.logo-shell {
+  width: clamp(102px, 12.2vh, 136px);
+  height: clamp(102px, 12.2vh, 136px);
+  padding: 8px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+  background: linear-gradient(145deg, #ffffff, #e6f2ec);
+  border: 2.8px solid rgba(212, 187, 130, 0.9);
+  box-shadow:
+    0 5px 0 #9ec2b2,
+    0 15px 28px rgba(26, 62, 48, 0.22),
+    inset 0 2px 4px #ffffff;
+  transition: transform 0.35s ease;
+}
+
+.panel-3d:hover .logo-shell {
+  transform: scale(1.03);
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
+h1 {
+  margin: 0;
+  color: var(--title-color);
+  font-size: clamp(36px, 4.4vw, 55px);
+  line-height: 1.18;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  transition: color 0.3s ease;
+}
+
+.tagline {
+  margin-top: 8px;
+  font-size: clamp(17px, 1.9vw, 23px);
+  font-weight: 500;
+  color: var(--tagline-color);
+  transition: color 0.3s ease;
+}
+
+/* =====================================
+   SECTION DIVIDER
+===================================== */
+.section-title {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: clamp(20px, 2.7vh, 28px) 0 clamp(17px, 2.2vh, 24px);
+  color: var(--divider-color);
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 800;
+  transform: translateZ(18px);
+}
+
+.section-title::before,
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--divider-line));
+}
+
+.section-title::after {
+  background: linear-gradient(90deg, var(--divider-line), transparent);
+}
+
+.leaf-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  border-radius: 0 70% 0 70%;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* =====================================
+   SOCIAL CARDS GRID (4 COLUMNS MAGNETIC 3D)
+===================================== */
+.socials {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  transform: translateZ(30px);
+  transform-style: preserve-3d;
+}
+
+.social-card {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(138px, 16.5vh, 178px);
+  padding: 18px 12px;
+  border-radius: 25px;
+  text-decoration: none;
+  color: var(--tile-text);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+
+  background: var(--tile-bg);
+  border: 1.3px solid var(--tile-border);
+  box-shadow:
+    0 5px 0 var(--tile-lip),
+    0 12px 24px rgba(26, 62, 48, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.7);
+
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  will-change: transform;
+}
+
+.social-card:hover {
+  border-color: var(--gold);
+  box-shadow:
+    0 12px 0 var(--tile-lip),
+    0 24px 38px rgba(26, 62, 48, 0.24),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+}
+
+.icon-box {
+  width: clamp(60px, 7.2vh, 76px);
+  height: clamp(60px, 7.2vh, 76px);
+  border-radius: 21px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  box-shadow:
+    0 5px 0 rgba(0, 0, 0, 0.2),
+    0 9px 18px rgba(0, 0, 0, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s ease;
+}
+
+.social-card:hover .icon-box {
+  transform: translateZ(18px) scale(1.1) rotate(-3deg);
+}
+
+.icon-box svg {
+  width: 58%;
+  height: 58%;
+  fill: currentColor;
+}
+
+.tiktok { background: linear-gradient(145deg, #333333, #0a0a0a); }
+.instagram { background: linear-gradient(145deg, #8958d2, #d34b83 60%, #f1a24b); }
+.youtube { background: linear-gradient(145deg, #ff5247, #c4140e); }
+.line { background: linear-gradient(145deg, #06c755, #00993b); }
+
+.social-card b {
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 800;
+  line-height: 1.2;
+  transition: transform 0.25s ease;
+}
+
+.social-card:hover b {
+  transform: translateZ(10px);
+}
+
+.social-card small {
+  font-size: clamp(14px, 1.45vw, 17px);
+  color: var(--tile-sub);
+  font-weight: 500;
+}
+
+/* =====================================
+   SURVEY BUTTON (MAGNETIC 3D)
+===================================== */
+.survey-btn {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: clamp(82px, 10vh, 102px);
+  margin-top: clamp(18px, 2.6vh, 26px);
+  padding: 16px 26px;
+  border-radius: 23px;
+  text-decoration: none;
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  gap: 21px;
+
+  background: linear-gradient(105deg, #275847 0%, #3d7a5b 55%, #659c56 100%);
+  border: 1.3px solid rgba(231, 213, 170, 0.55);
+  box-shadow:
+    0 6px 0 #193d31,
+    0 15px 28px rgba(22, 56, 44, 0.24),
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.28);
+
+  transform: translateZ(24px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+  will-change: transform;
+}
+
+.survey-btn:hover {
+  filter: brightness(1.05);
+  box-shadow:
+    0 11px 0 #193d31,
+    0 22px 36px rgba(22, 56, 44, 0.32),
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.38);
+}
+
+.survey-icon {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.2px solid rgba(255, 255, 255, 0.24);
+}
+
+.survey-icon svg {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.survey-copy {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.survey-title {
+  display: block;
+  font-size: clamp(21px, 2.1vw, 26px);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.survey-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(15px, 1.5vw, 18px);
+  color: #e4f0e8;
+}
+
+.survey-arrow {
+  font-size: 42px;
+  line-height: 1;
+  color: #ead8ae;
+  transition: transform 0.25s ease;
+}
+
+.survey-btn:hover .survey-arrow {
+  transform: translateX(6px);
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+.footer {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(16px, 2vh, 21px);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  color: var(--footer-color);
+  transform: translateZ(16px);
+}
+
+/* =====================================
+   LINE AUTO-COPY TOAST NOTIFICATION
+===================================== */
+.copy-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 50;
+  transform: translateX(-50%) translateY(90px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(24, 56, 39, 0.94);
+  color: #f7f4ea;
+  border: 1.5px solid rgba(231, 213, 170, 0.7);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.copy-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.copy-toast-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #06c755;
+  box-shadow: 0 0 10px #06c755;
+}
+
+/* =====================================
+   RESPONSIVE FOR MOBILE & SHORT FRAMES
+===================================== */
+@media (max-width: 640px) {
+  .stage {
+    padding: 12px;
+  }
+  .panel-3d {
+    width: 100%;
+    padding: 24px 16px 22px;
+    border-radius: 26px;
+  }
+  .socials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .social-card {
+    min-height: 104px;
+    padding: 12px 8px;
+    border-radius: 18px;
+  }
+  .icon-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .survey-btn {
+    padding: 13px 18px;
+    gap: 14px;
+  }
+  .survey-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .top-controls {
+    top: 14px;
+    right: 14px;
+    gap: 7px;
+  }
+  .ctrl-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .ctrl-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-height: 640px) {
+  .panel-3d {
+    padding: 16px 28px;
+  }
+  .logo-shell {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .tagline {
+    font-size: 13.5px;
+    margin-top: 3px;
+  }
+  .section-title {
+    margin: 12px 0 10px;
+    font-size: 14.5px;
+  }
+  .social-card {
+    min-height: 92px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .icon-box {
+    width: 42px;
+    height: 42px;
+  }
+  .survey-btn {
+    min-height: 60px;
+    margin-top: 12px;
+    padding: 9px 16px;
+  }
+  .survey-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .footer {
+    margin-top: 10px;
+    font-size: 10.5px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SCENIC BACKGROUND MATCHING ONCYBER + VOLUMETRIC CAVE RAYS -->
+<div class="scenic-bg" aria-hidden="true">
+  <div class="sky-clouds"></div>
+  <div class="cave-god-rays"></div>
+
+  <svg class="mountains-svg" viewBox="0 0 1440 420" preserveAspectRatio="none">
+    <path class="mtn-far" d="M0,420 L0,250 Q90,190 175,235 Q265,120 360,210 Q450,95 545,205 Q640,145 735,220 Q835,80 945,195 Q1045,115 1150,215 Q1255,105 1355,190 L1440,165 L1440,420 Z"/>
+    <path class="mtn-mid" d="M0,420 L0,295 Q110,235 215,285 Q320,175 430,275 Q525,215 620,285 Q740,155 860,275 Q975,190 1090,280 Q1215,170 1335,265 L1440,240 L1440,420 Z"/>
+    <path class="mtn-near" d="M0,420 L0,340 Q160,285 330,345 Q510,295 690,350 Q880,285 1070,345 Q1260,295 1440,335 L1440,420 Z"/>
+  </svg>
+
+  <div class="mist-layer"></div>
+  <div class="mist-layer second"></div>
+</div>
+
+<!-- 3D BOTANICAL, BUTTERFLIES & FIREFLIES CANVAS -->
+<canvas id="botanical-canvas" aria-hidden="true"></canvas>
+
+<div class="stage">
+  <main class="panel-3d" id="panel3d">
+    <div class="border-glow-ring" aria-hidden="true"></div>
+    <div class="panel-sheen" aria-hidden="true"></div>
+
+    <!-- Decorative Botanical Corner Leaves -->
+    <svg class="corner-leaf tl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <path d="M10 110C15 55 48 22 108 12C82 48 54 78 10 110Z" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M10 110C42 74 72 44 108 12" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M35 83C32 64 38 48 50 38M56 62C54 46 60 34 72 26M45 73C62 72 76 66 86 54" stroke="currentColor" stroke-width="1"/>
+    </svg>
+    <svg class="corner-leaf br" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <path d="M10 110C15 55 48 22 108 12C82 48 54 78 10 110Z" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M10 110C42 74 72 44 108 12" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M35 83C32 64 38 48 50 38M56 62C54 46 60 34 72 26M45 73C62 72 76 66 86 54" stroke="currentColor" stroke-width="1"/>
+    </svg>
+
+    <!-- Top-Right Controls: Ambient Nature Audio + Theme Switcher -->
+    <div class="top-controls">
+      <button class="ctrl-btn" id="audioToggle" type="button" title="เปิด/ปิดเสียงคลื่นทะเลและลมเขาสามร้อยยอด" aria-label="เปิดหรือปิดเสียงธรรมชาติ">
+        <svg id="audioIcon" viewBox="0 0 24 24">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="22" y1="9" x2="16" y2="15"/>
+          <line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>
+      </button>
+
+      <button class="ctrl-btn" id="themeToggle" type="button" title="สลับโหมดแสงกลางวัน / ค่ำมรกตหิ่งห้อย" aria-label="สลับโหมดแสง">
+        <svg id="themeIcon" viewBox="0 0 24 24">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- BRAND HEADER -->
+    <header class="brand">
+      <div class="logo-shell">
+        <img
+          class="logo"
+          src="https://prachuapgo.com/wp-content/uploads/2026/09/logo2-119x114.png"
+          alt="โลโก้สามร้อยยอดชี้เป้า"
+        >
+      </div>
+      <h1>สามร้อยยอดชี้เป้า</h1>
+      <div class="tagline">ค้นพบเรื่องราวและเสน่ห์ของสามร้อยยอด</div>
+    </header>
+
+    <!-- SECTION TITLE -->
+    <div class="section-title">
+      <span class="leaf-dot"></span>
+      <span>ช่องทางการติดตาม</span>
+      <span class="leaf-dot"></span>
+    </div>
+
+    <!-- SOCIAL MEDIA 4 COLUMNS -->
+    <section class="socials" aria-label="ช่องทางการติดตาม">
+      <!-- TIKTOK -->
+      <a
+        class="social-card magnetic-btn"
+        href="https://www.tiktok.com/@samroiyotchipao?is_from_webapp=1&sender_device=pc"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+      >
+        <span class="icon-box tiktok">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.6 7.2a6.8 6.8 0 0 1-4.2-1.5v8.1a5.7 5.7 0 1 1-5-5.6v3a2.8 2.8 0 1 0 2 2.7V2.5h3a3.9 3.9 0 0 0 4.2 3.8v.9z"/>
+          </svg>
+        </span>
+        <b>TikTok</b>
+        <small>คลิปท่องเที่ยว</small>
+      </a>
+
+      <!-- INSTAGRAM -->
+      <a
+        class="social-card magnetic-btn"
+        href="https://www.instagram.com/samroiyotchipaoo/"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+      >
+        <span class="icon-box instagram">
+          <svg viewBox="0 0 24 24">
+            <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/>
+          </svg>
+        </span>
+        <b>Instagram</b>
+        <small>ภาพบรรยากาศ</small>
+      </a>
+
+      <!-- YOUTUBE -->
+      <a
+        class="social-card magnetic-btn"
+        href="https://www.youtube.com/@SamRoiYotChipao"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+      >
+        <span class="icon-box youtube">
+          <svg viewBox="0 0 24 24">
+            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/>
+          </svg>
+        </span>
+        <b>YouTube</b>
+        <small>วิดีโอแนะนำ</small>
+      </a>
+
+      <!-- LINE CHATBOT (@417bsrmm) -->
+      <a
+        class="social-card magnetic-btn"
+        id="lineCardBtn"
+        href="https://line.me/R/ti/p/%40417bsrmm"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+      >
+        <span class="icon-box line">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+          </svg>
+        </span>
+        <b>LINE</b>
+        <small>แชทบอทแนะนำ</small>
+      </a>
+    </section>
+
+    <!-- SURVEY BUTTON -->
+    <a
+      class="survey-btn magnetic-btn"
+      href="https://forms.gle/RA6PpR3Rkov2FqTo8"
+      target="_blank"
+      rel="noopener noreferrer"
+      referrerpolicy="no-referrer"
+    >
+      <span class="survey-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2zM14 3.5v4h4M8.5 11h7M8.5 14.5h7M8.5 18h4"/>
+        </svg>
+      </span>
+      <span class="survey-copy">
+        <span class="survey-title">ตอบแบบสอบถาม</span>
+        <span class="survey-desc">ร่วมแบ่งปันความคิดเห็นของคุณ</span>
+      </span>
+      <span class="survey-arrow">›</span>
+    </a>
+
+    <!-- FOOTER -->
+    <div class="footer">SAM ROI YOT · LOCAL DISCOVERY</div>
+  </main>
+</div>
+
+<!-- AUTO-COPY TOAST -->
+<div class="copy-toast" id="copyToast" role="status" aria-live="polite">
+  <span class="copy-toast-dot"></span>
+  <span id="copyToastText">คัดลอก LINE ID เรียบร้อยแล้ว</span>
+</div>
+
+<script>
+/* =====================================
+   0. CONFIG: LINE BOT ID (@417bsrmm)
+===================================== */
+const LINE_BOT_ID = "@417bsrmm";
+
+const lineCardBtn = document.getElementById("lineCardBtn");
+const copyToast = document.getElementById("copyToast");
+const copyToastText = document.getElementById("copyToastText");
+let toastTimer = null;
+
+if (LINE_BOT_ID.startsWith("@")) {
+  lineCardBtn.href = `https://line.me/R/ti/p/${encodeURIComponent(LINE_BOT_ID)}`;
+} else {
+  lineCardBtn.href = `https://line.me/ti/p/~${encodeURIComponent(LINE_BOT_ID)}`;
+}
+
+function showToast(msg) {
+  copyToastText.textContent = msg;
+  copyToast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => copyToast.classList.remove("show"), 3600);
+}
+
+function fallbackCopyText(text) {
+  const tmp = document.createElement("textarea");
+  tmp.value = text;
+  tmp.style.position = "fixed";
+  tmp.style.opacity = "0";
+  document.body.appendChild(tmp);
+  tmp.select();
+  try {
+    document.execCommand("copy");
+  } catch (e) {}
+  document.body.removeChild(tmp);
+}
+
+lineCardBtn.addEventListener("click", () => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(LINE_BOT_ID).catch(() => fallbackCopyText(LINE_BOT_ID));
+  } else {
+    fallbackCopyText(LINE_BOT_ID);
+  }
+  showToast(`คัดลอก LINE ID (${LINE_BOT_ID}) แล้ว — กำลังเปิดหน้าแชทบอท`);
+});
+
+/* =====================================
+   1. WEB AUDIO API: NATURE AMBIENCE & BAMBOO CHIME
+===================================== */
+let audioCtx = null;
+let ambienceGain = null;
+let isAudioOn = false;
+const audioToggle = document.getElementById("audioToggle");
+const audioIcon = document.getElementById("audioIcon");
+
+function initNatureAudio() {
+  if (audioCtx) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  audioCtx = new AudioContextClass();
+
+  const bufferSize = audioCtx.sampleRate * 4;
+  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const output = noiseBuffer.getChannelData(0);
+  let lastOut = 0.0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    output[i] = (lastOut + 0.035 * white) / 1.035;
+    lastOut = output[i];
+    output[i] *= 2.4;
+  }
+
+  const noiseSource = audioCtx.createBufferSource();
+  noiseSource.buffer = noiseBuffer;
+  noiseSource.loop = true;
+
+  const waveFilter = audioCtx.createBiquadFilter();
+  waveFilter.type = "lowpass";
+  waveFilter.frequency.value = 340;
+
+  const lfo = audioCtx.createOscillator();
+  lfo.frequency.value = 0.13;
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.value = 220;
+  lfo.connect(lfoGain);
+  lfoGain.connect(waveFilter.frequency);
+
+  ambienceGain = audioCtx.createGain();
+  ambienceGain.gain.value = 0.0001;
+
+  noiseSource.connect(waveFilter);
+  waveFilter.connect(ambienceGain);
+  ambienceGain.connect(audioCtx.destination);
+
+  noiseSource.start();
+  lfo.start();
+}
+
+function playBambooChime(isClick = false) {
+  if (!isAudioOn || !audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+  const freq = notes[Math.floor(Math.random() * notes.length)];
+  const now = audioCtx.currentTime;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, now);
+  if (isClick) {
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.14);
+  }
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(isClick ? 0.075 : 0.038, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + (isClick ? 0.55 : 0.35));
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.6);
+}
+
+audioToggle.addEventListener("click", () => {
+  initNatureAudio();
+  if (!audioCtx) return;
+
+  isAudioOn = !isAudioOn;
+  audioToggle.classList.toggle("active", isAudioOn);
+
+  if (isAudioOn) {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    ambienceGain.gain.setTargetAtTime(0.11, audioCtx.currentTime, 0.8);
+    audioIcon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+    playBambooChime(true);
+  } else {
+    ambienceGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.3);
+    audioIcon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>';
+  }
+});
+
+/* =====================================
+   2. THEME SWITCHER (DAYLIGHT / FIREFLY NIGHT)
+===================================== */
+let isDarkMode = false;
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+
+themeToggle.addEventListener("click", () => {
+  isDarkMode = document.body.classList.toggle("theme-dark");
+  themeIcon.innerHTML = isDarkMode
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+    : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+  playBambooChime(true);
+});
+
+/* =====================================
+   3. 3D CARD TILT, PARALLAX & MAGNETIC BUTTONS
+===================================== */
+const panel = document.getElementById("panel3d");
+const rootStyle = document.documentElement.style;
+let targetRotX = 0, targetRotY = 0;
+let currentRotX = 0, currentRotY = 0;
+let pointerNormX = 0, pointerNormY = 0;
+
+window.addEventListener("pointermove", (e) => {
+  const rect = panel.getBoundingClientRect();
+  const relX = (e.clientX - rect.left) / rect.width;
+  const relY = (e.clientY - rect.top) / rect.height;
+
+  panel.style.setProperty("--mx", `${Math.max(0, Math.min(100, relX * 100))}%`);
+  panel.style.setProperty("--my", `${Math.max(0, Math.min(100, relY * 100))}%`);
+
+  pointerNormX = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNormY = (e.clientY / window.innerHeight) * 2 - 1;
+
+  rootStyle.setProperty("--px", `${(pointerNormX * 22).toFixed(1)}px`);
+  rootStyle.setProperty("--py", `${(pointerNormY * 14).toFixed(1)}px`);
+  rootStyle.setProperty("--ray-tilt", `${(pointerNormX * 5.5).toFixed(2)}deg`);
+
+  targetRotY = pointerNormX * 3.0;
+  targetRotX = -pointerNormY * 3.0;
+});
+
+window.addEventListener("pointerleave", () => {
+  targetRotX = 0;
+  targetRotY = 0;
+  pointerNormX = 0;
+  pointerNormY = 0;
+  rootStyle.setProperty("--px", "0px");
+  rootStyle.setProperty("--py", "0px");
+  rootStyle.setProperty("--ray-tilt", "0deg");
+});
+
+document.querySelectorAll(".magnetic-btn").forEach((btn) => {
+  const isSurvey = btn.classList.contains("survey-btn");
+  const baseZ = isSurvey ? "translateZ(24px) " : "";
+
+  btn.addEventListener("pointermove", (e) => {
+    const r = btn.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+
+    const moveX = nx * (isSurvey ? 4 : 6);
+    const moveY = ny * (isSurvey ? 3 : 5) - 6;
+    const tiltX = -ny * (isSurvey ? 4 : 9);
+    const tiltY = nx * (isSurvey ? 3 : 9);
+
+    btn.style.transform = `${baseZ}translate3d(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px, 14px) rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg)`;
+  });
+
+  btn.addEventListener("pointerleave", () => {
+    btn.style.transform = isSurvey ? "translateZ(24px)" : "";
+  });
+});
+
+/* =====================================
+   4. THREE.JS 3D BOTANICAL, BUTTERFLIES & FIREFLIES
+===================================== */
+(function initBotanical3D() {
+  if (typeof THREE === "undefined") return;
+
+  const canvas = document.getElementById("botanical-canvas");
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+  } catch (err) {
+    return;
+  }
+
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 14);
+
+  const hemiLight = new THREE.HemisphereLight(0xfffdf2, 0x2f593b, 1.2);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff5d6, 1.25);
+  sunLight.position.set(6, 9, 10);
+  scene.add(sunLight);
+
+  const rimLight = new THREE.DirectionalLight(0xa8e0b2, 0.65);
+  rimLight.position.set(-7, -5, 6);
+  scene.add(rimLight);
+
+  function createCurvedLeafGeo(length, width, arch, twist) {
+    const geo = new THREE.PlaneGeometry(width, length, 6, 14);
+    geo.translate(0, length * 0.5, 0);
+    const pos = geo.attributes.position;
+
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const t = y / length;
+
+      const taper = Math.sin(Math.pow(t, 0.72) * Math.PI);
+      const shapedX = x * taper;
+
+      const zArch = -Math.pow(t, 1.8) * arch;
+      const zFold = Math.abs(x / (width * 0.5 + 0.001)) * 0.08 * taper;
+
+      const angle = t * twist;
+      const rx = shapedX * Math.cos(angle) - (zArch + zFold) * Math.sin(angle);
+      const rz = shapedX * Math.sin(angle) + (zArch + zFold) * Math.cos(angle);
+
+      pos.setXYZ(i, rx, y, rz);
+    }
+
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const leafPalette = [
+    new THREE.MeshStandardMaterial({ color: 0x3e7d44, roughness: 0.46, metalness: 0.05, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0x5fa352, roughness: 0.43, metalness: 0.05, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0x83c267, roughness: 0.4, metalness: 0.04, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0x2b613d, roughness: 0.5, metalness: 0.06, side: THREE.DoubleSide })
+  ];
+
+  const petalMat = new THREE.MeshStandardMaterial({
+    color: 0xf7e7dc,
+    emissive: 0x3a2520,
+    emissiveIntensity: 0.15,
+    roughness: 0.4,
+    side: THREE.DoubleSide
+  });
+
+  const edgeClusters = [];
+  function buildBranchCluster(sideSign) {
+    const group = new THREE.Group();
+    group.scale.setScalar(1.4);
+    const frondCount = 5;
+
+    for (let i = 0; i < frondCount; i++) {
+      const len = 2.4 + (i % 3) * 0.65;
+      const wid = 0.68 + (i % 2) * 0.22;
+      const geo = createCurvedLeafGeo(len, wid, 0.75 + i * 0.12, sideSign * 0.22);
+      const mesh = new THREE.Mesh(geo, leafPalette[i % leafPalette.length]);
+
+      mesh.rotation.z = sideSign * (0.28 + i * 0.26);
+      mesh.rotation.y = sideSign * (0.2 + (i % 2) * 0.25);
+      mesh.position.set(sideSign * 0.1, (i - 2) * 0.35, -0.3 - i * 0.18);
+      mesh.userData = {
+        baseRotZ: mesh.rotation.z,
+        baseRotX: mesh.rotation.x,
+        phase: i * 1.15
+      };
+      group.add(mesh);
+    }
+
+    const fernGroup = new THREE.Group();
+    const pairCount = 7;
+    const subGeo = createCurvedLeafGeo(0.72, 0.2, 0.18, 0.1);
+    for (let p = 0; p < pairCount; p++) {
+      const scale = 1 - p * 0.09;
+      const leftPinna = new THREE.Mesh(subGeo, leafPalette[2]);
+      leftPinna.scale.setScalar(scale);
+      leftPinna.position.set(0, p * 0.34, 0);
+      leftPinna.rotation.z = 0.85;
+
+      const rightPinna = new THREE.Mesh(subGeo, leafPalette[1]);
+      rightPinna.scale.setScalar(scale);
+      rightPinna.position.set(0, p * 0.34, 0);
+      rightPinna.rotation.z = -0.85;
+
+      fernGroup.add(leftPinna, rightPinna);
+    }
+    fernGroup.rotation.z = sideSign * 0.55;
+    fernGroup.position.set(sideSign * 0.15, -0.9, -0.2);
+    fernGroup.userData = { baseRotZ: fernGroup.rotation.z, baseRotX: 0, phase: 2.4 };
+    group.add(fernGroup);
+
+    scene.add(group);
+    edgeClusters.push({ group, sideSign });
+  }
+
+  buildBranchCluster(-1);
+  buildBranchCluster(1);
+
+  function updateClusterLayout() {
+    const dist = camera.position.z;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const viewHeight = 2 * Math.tan(vFov / 2) * dist;
+    const viewWidth = viewHeight * camera.aspect;
+    const halfW = viewWidth * 0.5;
+
+    const rect = panel.getBoundingClientRect();
+    const leftNdc = (rect.left / window.innerWidth) * 2 - 1;
+    const rightNdc = (rect.right / window.innerWidth) * 2 - 1;
+
+    edgeClusters.forEach(({ group, sideSign }) => {
+      const targetWorldX = sideSign === -1
+        ? Math.max(-halfW + 0.25, leftNdc * halfW - 0.05)
+        : Math.min(halfW - 0.25, rightNdc * halfW + 0.05);
+      group.position.set(targetWorldX, sideSign === -1 ? -0.75 : 0.55, -0.6);
+    });
+  }
+  updateClusterLayout();
+
+  // 3D Flapping Tropical Butterflies (Daylight Mode)
+  const butterflies = [];
+  const wingPalette = [
+    new THREE.MeshStandardMaterial({ color: 0x4ec4b6, emissive: 0x164a46, emissiveIntensity: 0.25, roughness: 0.35, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0xf4c45c, emissive: 0x4d3409, emissiveIntensity: 0.25, roughness: 0.35, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0x9ce37d, emissive: 0x1f4d18, emissiveIntensity: 0.22, roughness: 0.35, side: THREE.DoubleSide })
+  ];
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e2e24, roughness: 0.7 });
+
+  function createButterflyWingGeo(side) {
+    const geo = new THREE.PlaneGeometry(0.32, 0.38, 4, 6);
+    geo.translate(side * 0.16, 0, 0);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const distOut = Math.abs(x) / 0.32;
+      const yScale = 0.35 + Math.sin(distOut * Math.PI * 0.85) * 0.95;
+      pos.setY(i, y * yScale + (y < 0 ? -distOut * 0.08 : distOut * 0.06));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const leftWingGeo = createButterflyWingGeo(-1);
+  const rightWingGeo = createButterflyWingGeo(1);
+  const bodyGeo = new THREE.CylinderGeometry(0.016, 0.012, 0.24, 6);
+
+  for (let i = 0; i < 6; i++) {
+    const bGroup = new THREE.Group();
+    const mat = wingPalette[i % wingPalette.length];
+
+    const leftWing = new THREE.Mesh(leftWingGeo, mat);
+    const rightWing = new THREE.Mesh(rightWingGeo, mat);
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+
+    bGroup.add(leftWing, rightWing, body);
+    bGroup.position.set(
+      (Math.random() - 0.5) * 16,
+      (Math.random() - 0.5) * 8,
+      1.6 + Math.random() * 2.5
+    );
+    bGroup.rotation.x = 0.45;
+
+    bGroup.userData = {
+      leftWing,
+      rightWing,
+      angle: Math.random() * Math.PI * 2,
+      radiusX: 3.5 + Math.random() * 4.5,
+      radiusY: 1.5 + Math.random() * 2.2,
+      speed: 0.35 + Math.random() * 0.25,
+      flapSpeed: 12 + Math.random() * 4,
+      phase: Math.random() * Math.PI * 2,
+      baseScale: 0.75 + Math.random() * 0.3
+    };
+
+    scene.add(bGroup);
+    butterflies.push(bGroup);
+  }
+
+  // Drifting Leaves & Lotus Petals
+  const driftingItems = [];
+  const smallLeafGeo = createCurvedLeafGeo(0.55, 0.24, 0.22, 0.35);
+  const petalGeo = createCurvedLeafGeo(0.42, 0.28, 0.26, 0.15);
+
+  for (let i = 0; i < 22; i++) {
+    const isPetal = i % 4 === 0;
+    const mesh = new THREE.Mesh(
+      isPetal ? petalGeo : smallLeafGeo,
+      isPetal ? petalMat : leafPalette[i % leafPalette.length]
+    );
+
+    mesh.position.set(
+      (Math.random() - 0.5) * 20,
+      (Math.random() - 0.5) * 11,
+      -2.5 + Math.random() * 5.5
+    );
+    mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    mesh.scale.setScalar(0.85 + Math.random() * 0.75);
+
+    mesh.userData = {
+      speedY: 0.004 + Math.random() * 0.006,
+      speedX: 0.003 + Math.random() * 0.005,
+      rotSpeed: (Math.random() - 0.5) * 0.018,
+      phase: Math.random() * Math.PI * 2
+    };
+
+    scene.add(mesh);
+    driftingItems.push(mesh);
+  }
+
+  // Soft Glowing Pollen (Day) & Bright Golden Fireflies (Night)
+  function createGlowTexture() {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext("2d");
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255, 250, 210, 1)");
+    grad.addColorStop(0.32, "rgba(245, 214, 120, 0.75)");
+    grad.addColorStop(1, "rgba(245, 214, 120, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+
+  const pollenCount = 75;
+  const pollenPositions = new Float32Array(pollenCount * 3);
+  const pollenPhases = [];
+  for (let i = 0; i < pollenCount; i++) {
+    pollenPositions[i * 3] = (Math.random() - 0.5) * 20;
+    pollenPositions[i * 3 + 1] = (Math.random() - 0.5) * 11;
+    pollenPositions[i * 3 + 2] = -1.5 + Math.random() * 5.5;
+    pollenPhases.push(Math.random() * Math.PI * 2);
+  }
+
+  const pollenGeo = new THREE.BufferGeometry();
+  pollenGeo.setAttribute("position", new THREE.BufferAttribute(pollenPositions, 3));
+  const pollenMat = new THREE.PointsMaterial({
+    size: 0.3,
+    map: createGlowTexture(),
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const pollenPoints = new THREE.Points(pollenGeo, pollenMat);
+  scene.add(pollenPoints);
+
+  // Interactive Leaf Burst + Sound Trigger on Hover / Click
+  const burstLeaves = [];
+  function spawnLeafBurst(clientX, clientY, count = 7) {
+    const ndcX = (clientX / window.innerWidth) * 2 - 1;
+    const ndcY = -(clientY / window.innerHeight) * 2 + 1;
+    const vec = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera);
+    const dir = vec.sub(camera.position).normalize();
+    const dist = (2.2 - camera.position.z) / dir.z;
+    const origin = camera.position.clone().add(dir.multiplyScalar(dist));
+
+    for (let i = 0; i < count; i++) {
+      const isPetal = i % 3 === 0;
+      const mesh = new THREE.Mesh(
+        isPetal ? petalGeo : smallLeafGeo,
+        isPetal ? petalMat : leafPalette[i % leafPalette.length]
+      );
+      mesh.position.copy(origin);
+      mesh.scale.setScalar(0.75 + Math.random() * 0.45);
+
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.03 + Math.random() * 0.05;
+      mesh.userData = {
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed + 0.025,
+        vz: (Math.random() - 0.5) * 0.03,
+        vr: (Math.random() - 0.5) * 0.12,
+        life: 1.0
+      };
+      scene.add(mesh);
+      burstLeaves.push(mesh);
+    }
+  }
+
+  document.querySelectorAll(".social-card, .survey-btn").forEach((el) => {
+    el.addEventListener("pointerenter", (e) => {
+      spawnLeafBurst(e.clientX, e.clientY, 5);
+      playBambooChime(false);
+    });
+    el.addEventListener("click", (e) => {
+      spawnLeafBurst(e.clientX, e.clientY, 10);
+      playBambooChime(true);
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    updateClusterLayout();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    currentRotX += (targetRotX - currentRotX) * 0.08;
+    currentRotY += (targetRotY - currentRotY) * 0.08;
+    panel.style.transform = `rotateX(${currentRotX.toFixed(2)}deg) rotateY(${currentRotY.toFixed(2)}deg)`;
+
+    camera.position.x += (pointerNormX * 0.35 - camera.position.x) * 0.05;
+    camera.position.y += (-pointerNormY * 0.25 - camera.position.y) * 0.05;
+    camera.lookAt(0, 0, 0);
+
+    edgeClusters.forEach(({ group }) => {
+      group.children.forEach((leaf) => {
+        const { baseRotZ, baseRotX, phase } = leaf.userData;
+        leaf.rotation.z = baseRotZ + Math.sin(t * 1.4 + phase) * 0.06;
+        leaf.rotation.x = baseRotX + Math.cos(t * 1.1 + phase) * 0.04;
+      });
+    });
+
+    const targetBScale = isDarkMode ? 0.001 : 1.0;
+    butterflies.forEach((b) => {
+      const u = b.userData;
+      const curScale = b.scale.x;
+      const nextScale = curScale + (u.baseScale * targetBScale - curScale) * 0.08;
+      b.scale.setScalar(nextScale);
+
+      const theta = t * u.speed + u.phase;
+      const nextX = Math.cos(theta) * u.radiusX + Math.sin(theta * 2) * 0.8;
+      const nextY = Math.sin(theta * 1.3) * u.radiusY + Math.cos(t * 2 + u.phase) * 0.25;
+
+      const dx = nextX - b.position.x;
+      const dy = nextY - b.position.y;
+      b.rotation.z = Math.atan2(dy, dx) - Math.PI * 0.5;
+
+      b.position.x = nextX;
+      b.position.y = nextY;
+
+      const flap = Math.sin(t * u.flapSpeed + u.phase) * 0.72;
+      u.leftWing.rotation.y = flap;
+      u.rightWing.rotation.y = -flap;
+    });
+
+    driftingItems.forEach((item) => {
+      const d = item.userData;
+      item.position.y -= d.speedY;
+      item.position.x += Math.sin(t * 0.9 + d.phase) * 0.006 + d.speedX * 0.25;
+      item.rotation.x += d.rotSpeed;
+      item.rotation.y += d.rotSpeed * 0.8;
+      item.rotation.z += Math.cos(t + d.phase) * 0.008;
+
+      if (item.position.y < -6.2) {
+        item.position.y = 6.2;
+        item.position.x = (Math.random() - 0.5) * 20;
+      }
+      if (item.position.x > 11) item.position.x = -11;
+    });
+
+    pollenMat.size += ((isDarkMode ? 0.52 : 0.28) - pollenMat.size) * 0.06;
+    pollenMat.opacity = isDarkMode
+      ? 0.72 + Math.sin(t * 2.6) * 0.24
+      : 0.82;
+
+    const pArr = pollenGeo.attributes.position.array;
+    for (let i = 0; i < pollenCount; i++) {
+      const idx = i * 3;
+      pArr[idx + 1] += isDarkMode ? Math.sin(t * 1.4 + pollenPhases[i]) * 0.008 : 0.004;
+      pArr[idx] += Math.sin(t * 0.9 + pollenPhases[i]) * (isDarkMode ? 0.009 : 0.003);
+      if (pArr[idx + 1] > 5.8) pArr[idx + 1] = -5.8;
+      if (pArr[idx + 1] < -5.8) pArr[idx + 1] = 5.8;
+    }
+    pollenGeo.attributes.position.needsUpdate = true;
+
+    for (let i = burstLeaves.length - 1; i >= 0; i--) {
+      const b = burstLeaves[i];
+      const u = b.userData;
+      b.position.x += u.vx;
+      b.position.y += u.vy;
+      b.position.z += u.vz;
+      u.vy -= 0.0012;
+      b.rotation.x += u.vr;
+      b.rotation.y += u.vr;
+      u.life -= 0.022;
+      b.scale.setScalar(Math.max(0.01, u.life * 0.9));
+
+      if (u.life <= 0) {
+        scene.remove(b);
+        burstLeaves.splice(i, 1);
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+})();
+</script>
+
+</body>
+</html>
